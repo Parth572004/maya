@@ -1,0 +1,8 @@
+flowchart LR
+    A[Simulated Attacker] --> B[Interaction Layer\nFake SSH + HTTP + DB (Go)]
+    B -->|POST /api/v1/interactions| C[Backend Orchestrator\nFastAPI]
+    C --> D[Deception Engine\nRule-based Behavioral Logic]
+    C --> E[(SQLite\nlogs/maya.db)]
+    C -->|WebSocket events| F[Operator Dashboard\nReact + TypeScript]
+    G[Replay API] --> E
+    C --> G

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maya-backend"
+version = "0.1.0"
+description = "MAYA backend orchestrator"
+readme = "../README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.111.0",
+  "uvicorn>=0.30.0",
+  "sqlalchemy>=2.0.30",
+  "pydantic>=2.7.0"
+]
+
+[tool.setuptools]
+packages = ["backend", "backend.app", "backend.app.services"]
