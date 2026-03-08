@@ -9,6 +9,9 @@ class DeceptionResult:
     decision: str
     response: str
     stage: int
+    risk_score: int
+    confidence: float
+    recommended_action: str
 
 
 class DeceptionEngine:
@@ -24,8 +27,19 @@ class DeceptionEngine:
         behavior = self._classify(normalized)
         stage = self._next_stage(current_stage, behavior)
         decision = self._decision_for(behavior)
+        risk_score = self._risk_score_for(behavior, stage)
+        confidence = self._confidence_for(normalized, behavior)
+        recommended_action = self._recommended_action_for(behavior, stage)
         response = self._fake_response(normalized, behavior, stage)
-        return DeceptionResult(behavior=behavior, decision=decision, response=response, stage=stage)
+        return DeceptionResult(
+            behavior=behavior,
+            decision=decision,
+            response=response,
+            stage=stage,
+            risk_score=risk_score,
+            confidence=confidence,
+            recommended_action=recommended_action,
+        )
 
     def _classify(self, command: str) -> str:
         # Prioritize later-stage tactics when keywords overlap (e.g. "scp").
@@ -57,6 +71,37 @@ class DeceptionEngine:
         if behavior in {"reconnaissance", "exploitation", "lateral_movement", "persistence", "exfiltration"}:
             return "allow_progress"
         return "degrade_confidence"
+
+    def _risk_score_for(self, behavior: str, stage: int) -> int:
+        base = {
+            "unknown": 20,
+            "reconnaissance": 30,
+            "exploitation": 60,
+            "persistence": 70,
+            "lateral_movement": 80,
+            "exfiltration": 95,
+        }.get(behavior, 20)
+        return min(100, base + max(0, stage - 1) * 3)
+
+    def _confidence_for(self, command: str, behavior: str) -> float:
+        if behavior == "unknown":
+            return 0.35
+        if len(command) < 4:
+            return 0.5
+        if any(token in command for token in ["scp", "ssh", "curl", "wget", "select", "show tables"]):
+            return 0.92
+        return 0.78
+
+    def _recommended_action_for(self, behavior: str, stage: int) -> str:
+        if behavior == "exfiltration":
+            return "trigger_containment_playbook"
+        if behavior == "lateral_movement" or stage >= 3:
+            return "isolate_decoy_segment"
+        if behavior in {"exploitation", "persistence"}:
+            return "increase_deception_depth"
+        if behavior == "reconnaissance":
+            return "continue_observation"
+        return "collect_additional_telemetry"
 
     def _fake_response(self, command: str, behavior: str, stage: int) -> str:
         command = command.strip()

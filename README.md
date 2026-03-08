@@ -20,6 +20,7 @@ maya/
 ├── deception_engine/    # Behavioral classification and fake-response logic
 ├── interaction_layer/   # Go-based fake SSH service in DMZ style
 ├── attack_simulator/    # Scripted attacker behavior for demonstrations
+├── decoy_site/          # Fake web target wired to backend telemetry
 ├── frontend/            # React + TypeScript operator dashboard
 ├── logs/                # SQLite database and exported replay logs
 ├── docs/                # Architecture and API docs
@@ -76,6 +77,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python simulator.py --host 127.0.0.1 --port 2222 --profile recon
 ```
+
+5. Decoy website target (optional)
+
+```bash
+python decoy_site/server.py
+```
+
+Default listener:
+- fake web app: `:8090`
 
 Dashboard default URL: `http://localhost:5173`
 

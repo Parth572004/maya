@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "maya-backend"
 version = "0.1.0"
 description = "MAYA backend orchestrator"
-readme = "../README.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.111.0",

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class InteractionIn(BaseModel):
@@ -17,6 +17,9 @@ class InteractionOut(BaseModel):
     stage: int
     decision: str
     response: str
+    risk_score: int
+    confidence: float
+    recommended_action: str
 
 
 class SessionOut(BaseModel):
@@ -28,8 +31,7 @@ class SessionOut(BaseModel):
     last_seen: datetime
     is_active: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class EventOut(BaseModel):
@@ -43,5 +45,22 @@ class EventOut(BaseModel):
     response: str
     stage: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SessionSummaryOut(BaseModel):
+    session: SessionOut
+    total_events: int
+    behaviors: dict[str, int]
+    latest_command: Optional[str] = None
+    high_risk_events: int
+
+
+class MetricsOverviewOut(BaseModel):
+    total_sessions: int
+    active_sessions: int
+    total_events: int
+    high_risk_sessions: int
+    stage_distribution: dict[int, int]
+    behavior_distribution: dict[str, int]
+    top_commands: list[str]
